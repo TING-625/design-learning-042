@@ -1,0 +1,1837 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AngelLedger · 日系少女極簡理財與 ETF 戰情室</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: 花體 (Great Vibes) + 像素字體 (Silkscreen) + 日系簡約黑體 (Noto Sans TC) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Noto+Sans+TC:wght@400;500;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+            cursive: ['"Great Vibes"', 'cursive'],
+            pixel: ['"Silkscreen"', 'monospace'],
+          },
+          colors: {
+            sakura: {
+              50: '#FDF2F6',
+              100: '#F8DCE6',
+              200: '#F2C1D4',
+              300: '#E6A8C2',
+              400: '#D47FA4',
+            },
+            mint: {
+              50: '#EBFDF9',
+              100: '#CCF7EE',
+              200: '#8CE3D0',
+              400: '#4AC7AD',
+            },
+            mist: {
+              100: '#EEF2F6',
+              200: '#D8DFE8',
+              400: '#8C99AE',
+              600: '#5D6B82',
+            },
+            ink: '#232325'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* 筆記本直線網格紋理背景 (參考圖 2) */
+    body.shojo-notebook-bg {
+      background-color: #FFFFFF;
+      background-image:
+        linear-gradient(to right, rgba(230, 168, 194, 0.22) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(140, 153, 174, 0.14) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: #232325;
+    }
+
+    /* 復古拱形頂部橫幅 (參考圖 2 Angelvellum) */
+    .arch-banner {
+      border-top-left-radius: 999px 140px;
+      border-top-right-radius: 999px 140px;
+      border: 1.5px solid #232325;
+      background-color: #232325;
+      color: #FFFFFF;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* 活頁紙左側打孔圓點裝飾 (參考圖 1) */
+    .binder-holes {
+      background-image: radial-gradient(circle, #D8DFE8 3.5px, #FFFFFF 4px, #232325 4.8px, transparent 5.2px);
+      background-size: 16px 34px;
+      background-repeat: repeat-y;
+    }
+
+    /* 蕾絲波浪分隔線 (參考圖 2 & 圖 3) */
+    .lace-divider {
+      height: 14px;
+      width: 100%;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='14' viewBox='0 0 36 14'%3E%3Cpath d='M0 14 Q9 0 18 14 Q27 0 36 14' fill='none' stroke='%232325' stroke-width='1.2'/%3E%3Ccircle cx='9' cy='8' r='1.5' fill='%23E6A8C2'/%3E%3Ccircle cx='27' cy='8' r='1.5' fill='%238CE3D0'/%3E%3C/svg%3E");
+      background-repeat: repeat-x;
+    }
+
+    /* 復古小圓圈關閉按鈕 (參考圖 2 底部 × 圓圈) */
+    .retro-x-circle {
+      width: 22px;
+      height: 22px;
+      border: 1.2px solid #232325;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      line-height: 1;
+      background-color: #FFFFFF;
+      color: #232325;
+      transition: all 0.15s ease;
+    }
+    .retro-x-circle:hover {
+      background-color: #F8DCE6;
+      transform: scale(1.08);
+    }
+
+    /* 拼貼風立體硬邊框卡片 */
+    .collage-card {
+      background-color: #FFFFFF;
+      border: 1.5px solid #232325;
+      box-shadow: 4px 4px 0px #D8DFE8;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .collage-card-hover:hover {
+      transform: translate(-1.5px, -1.5px);
+      box-shadow: 6px 6px 0px #F2C1D4;
+    }
+
+    /* 像素風格小按鈕 */
+    .retro-btn {
+      border: 1.5px solid #232325;
+      box-shadow: 2px 2px 0px #232325;
+      transition: all 0.12s ease;
+    }
+    .retro-btn:active {
+      transform: translate(1.5px, 1.5px);
+      box-shadow: 0.5px 0.5px 0px #232325;
+    }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FDF2F6;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #E6A8C2;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="shojo-notebook-bg font-sans antialiased selection:bg-sakura-100 selection:text-ink pb-24">
+
+  <!-- Toast 提示訊息容器 -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- 自訂確認對話框 Modal -->
+  <div id="confirm-modal" class="fixed inset-0 bg-ink/30 backdrop-blur-[2px] z-50 hidden items-center justify-center p-4">
+    <div class="bg-white border-[1.5px] border-ink shadow-[6px_6px_0px_#F2C1D4] rounded-2xl max-w-md w-full overflow-hidden">
+      <div class="bg-sakura-100 border-b-[1.5px] border-ink px-4 py-2 flex items-center justify-between">
+        <span class="font-pixel text-[11px] tracking-wider text-ink">SYSTEM_CONFIRM.EXE</span>
+        <button id="confirm-close-x" class="retro-x-circle"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-6">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-9 h-9 rounded-full bg-sakura-50 border border-ink flex items-center justify-center text-sakura-400 shrink-0">
+            <i class="fa-solid fa-heart-crack"></i>
+          </div>
+          <h3 id="confirm-title" class="text-base font-bold text-ink">確認操作</h3>
+        </div>
+        <p id="confirm-message" class="text-mist-600 text-sm leading-relaxed mb-6">確定要執行此操作嗎？</p>
+        <div class="flex justify-end gap-3">
+          <button id="confirm-cancel-btn" class="px-4 py-1.5 rounded-xl text-xs font-semibold text-ink bg-mist-100 border border-ink hover:bg-mist-200 transition">取消</button>
+          <button id="confirm-ok-btn" class="retro-btn px-4 py-1.5 rounded-xl text-xs font-bold text-ink bg-sakura-200 hover:bg-sakura-300">確定執行</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 頂部日系少女手帳復古標頭 ==================== -->
+  <header class="max-w-5xl mx-auto px-3 sm:px-6 pt-3 sm:pt-5">
+    <!-- 最上方微文字點綴列 (參考圖 2 頂部文字) -->
+    <div class="flex items-center justify-between text-[10px] font-pixel text-mist-600 px-3 mb-1.5 tracking-widest">
+      <span>✦ SWEET_BUDGET</span>
+      <span class="hidden sm:inline">keep track of every little coin ♡</span>
+      <span>VER 3.0 // SHOJO</span>
+    </div>
+
+    <!-- 復古拱形黑色主視覺橫幅 (參考圖 2) -->
+    <div class="arch-banner px-4 pt-6 pb-4 sm:pt-8 sm:pb-5 shadow-[4px_4px_0px_#E6A8C2]">
+      <!-- 角落幾何色塊拼貼點綴 (參考圖 3) -->
+      <span class="hidden sm:block absolute top-6 left-10 w-3 h-3 bg-mint-200 opacity-80"></span>
+      <span class="hidden sm:block absolute top-10 left-13 w-3 h-3 bg-mist-400 opacity-80"></span>
+      <span class="hidden sm:block absolute top-7 right-12 w-3.5 h-3.5 rounded-full bg-sakura-300 opacity-90"></span>
+
+      <div class="text-center relative z-10">
+        <div class="flex items-center justify-center gap-3 text-sakura-200 text-xs font-pixel mb-0.5">
+          <span>.✿.</span>
+          <span class="tracking-[0.2em] uppercase text-[10px] text-mint-100">Personal Finance & ETF Diary</span>
+          <span>.✿.</span>
+        </div>
+        <button onclick="switchTab('home')" class="group inline-block focus:outline-none">
+          <h1 class="font-cursive text-4xl sm:text-5xl text-white tracking-wide drop-shadow-[0_2px_0_rgba(230,168,194,0.45)] group-hover:text-sakura-100 transition">
+            AngelLedger
+          </h1>
+        </button>
+      </div>
+
+      <!-- 橫幅底部功能按鈕列 -->
+      <div class="mt-4 pt-3 border-t border-white/15 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-[11px] font-pixel text-mint-100">
+          <span class="px-2 py-0.5 rounded-full bg-white/10 border border-white/20">♡ 總淨值：<strong id="header-net-worth" class="text-white font-sans text-xs sm:text-sm">NT$ 0</strong></span>
+          <span class="px-2 py-0.5 rounded-full bg-white/10 border border-white/20">✿ 本月結餘：<strong id="header-monthly-balance" class="text-mint-200 font-sans text-xs sm:text-sm">NT$ 0</strong></span>
+        </div>
+
+        <div class="flex items-center gap-2 ml-auto">
+          <button onclick="openQuickTxModal()" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-sakura-200 hover:bg-sakura-300 text-ink border border-white shadow-sm transition flex items-center gap-1.5">
+            <i class="fa-solid fa-wand-sparkles text-[11px]"></i>
+            <span>＋ 快速記帳</span>
+          </button>
+          <button onclick="confirmResetDemo()" class="px-2.5 py-1.5 rounded-full text-[11px] font-medium bg-white/15 hover:bg-white/25 text-white border border-white/25 transition" title="恢復示範數據">
+            <i class="fa-solid fa-rotate-left"></i> <span class="hidden sm:inline">示範</span>
+          </button>
+          <button onclick="confirmClearAll()" class="px-2.5 py-1.5 rounded-full text-[11px] font-medium bg-white/15 hover:bg-rose-400/40 text-sakura-100 border border-white/25 transition" title="清空所有資料">
+            <i class="fa-solid fa-trash-can"></i> <span class="hidden sm:inline">清空</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 蕾絲波浪裝飾分隔線 -->
+    <div class="lace-divider my-2"></div>
+
+    <!-- 四大分頁復古書籤導覽列 (Home / 記帳 / 股票 / 存款) -->
+    <nav class="bg-white border-[1.5px] border-ink rounded-2xl p-1.5 shadow-[3px_3px_0px_#CCF7EE] grid grid-cols-4 gap-1.5">
+      <button onclick="switchTab('home')" id="nav-tab-home" class="py-2 px-1 rounded-xl text-xs sm:text-sm font-bold bg-sakura-100 text-ink border border-ink flex items-center justify-center gap-1.5 transition">
+        <span class="font-pixel text-[10px] hidden sm:inline">00</span>
+        <i class="fa-solid fa-heart text-sakura-400 text-xs"></i>
+        <span>首頁總覽</span>
+      </button>
+      <button onclick="switchTab('expense')" id="nav-tab-expense" class="py-2 px-1 rounded-xl text-xs sm:text-sm font-medium text-mist-600 hover:bg-sakura-50 border border-transparent flex items-center justify-center gap-1.5 transition">
+        <span class="font-pixel text-[10px] hidden sm:inline">01</span>
+        <i class="fa-solid fa-receipt text-xs"></i>
+        <span>記帳</span>
+      </button>
+      <button onclick="switchTab('stocks')" id="nav-tab-stocks" class="py-2 px-1 rounded-xl text-xs sm:text-sm font-medium text-mist-600 hover:bg-mint-50 border border-transparent flex items-center justify-center gap-1.5 transition">
+        <span class="font-pixel text-[10px] hidden sm:inline">02</span>
+        <i class="fa-solid fa-chart-line text-xs"></i>
+        <span>股票 ETF</span>
+      </button>
+      <button onclick="switchTab('savings')" id="nav-tab-savings" class="py-2 px-1 rounded-xl text-xs sm:text-sm font-medium text-mist-600 hover:bg-mist-100 border border-transparent flex items-center justify-center gap-1.5 transition">
+        <span class="font-pixel text-[10px] hidden sm:inline">03</span>
+        <i class="fa-solid fa-piggy-bank text-xs"></i>
+        <span>存款</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- ==================== 主內容區 ==================== -->
+  <main class="max-w-5xl mx-auto px-3 sm:px-6 pt-5">
+
+    <!-- ==================== 分頁 0：首頁總覽 (HOME) ==================== -->
+    <div id="view-home" class="space-y-6">
+
+      <!-- 區段標題列 (參考圖 1 的像素感分隔條) -->
+      <div class="flex items-center justify-between bg-mist-100/90 border border-ink rounded-full px-4 py-1.5">
+        <span class="font-pixel text-xs tracking-wider text-ink">♡ DAILY_MENU // 選擇管理項目</span>
+        <span id="header-savings-rate" class="text-xs font-bold text-mist-600">本月儲蓄率 0%</span>
+      </div>
+
+      <!-- 三大核心入口大卡片 (日系拼貼視窗風格) -->
+      <section class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        
+        <!-- 卡片 1：記帳 -->
+        <div onclick="switchTab('expense')" class="collage-card collage-card-hover rounded-2xl overflow-hidden cursor-pointer relative group">
+          <!-- 視窗頂欄 -->
+          <div class="bg-sakura-100 border-b-[1.5px] border-ink px-3.5 py-1.5 flex items-center justify-between">
+            <span class="font-pixel text-[11px] font-bold text-ink">01. EXPENSE_LOG</span>
+            <span class="retro-x-circle text-[10px]">→</span>
+          </div>
+          <!-- 角落拼貼幾何裝飾 (參考圖 3) -->
+          <span class="w-3 h-3 rounded-full bg-sakura-200 absolute bottom-3 right-3 pointer-events-none"></span>
+          <span class="w-2.5 h-2.5 bg-mint-200 absolute bottom-3 right-7 pointer-events-none"></span>
+
+          <div class="p-5">
+            <div class="flex items-center gap-2.5 mb-2">
+              <div class="w-9 h-9 rounded-xl bg-sakura-50 border border-ink flex items-center justify-center text-sakura-400">
+                <i class="fa-solid fa-receipt"></i>
+              </div>
+              <span class="text-xs font-bold text-mist-600">記帳與現金流（本月支出）</span>
+            </div>
+            <div id="home-card-expense" class="text-2xl font-bold text-ink mb-1.5">NT$ 0</div>
+            <p id="home-card-expense-sub" class="text-xs text-mist-600">本月收入 NT$ 0 · 點擊查看花費分布</p>
+          </div>
+        </div>
+
+        <!-- 卡片 2：股票 -->
+        <div onclick="switchTab('stocks')" class="collage-card collage-card-hover rounded-2xl overflow-hidden cursor-pointer relative group">
+          <!-- 視窗頂欄 -->
+          <div class="bg-mint-100 border-b-[1.5px] border-ink px-3.5 py-1.5 flex items-center justify-between">
+            <span class="font-pixel text-[11px] font-bold text-ink">02. ETF_PORTFOLIO</span>
+            <span class="retro-x-circle text-[10px]">→</span>
+          </div>
+          <!-- 角落拼貼幾何裝飾 -->
+          <span class="w-3 h-3 bg-mist-200 absolute bottom-3 right-3 pointer-events-none"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-sakura-200 absolute bottom-6 right-5 pointer-events-none"></span>
+
+          <div class="p-5">
+            <div class="flex items-center gap-2.5 mb-2">
+              <div class="w-9 h-9 rounded-xl bg-mint-50 border border-ink flex items-center justify-center text-mint-400">
+                <i class="fa-solid fa-arrow-trend-up"></i>
+              </div>
+              <span class="text-xs font-bold text-mist-600">股票與 ETF 投資（總市值）</span>
+            </div>
+            <div id="home-card-stocks" class="text-2xl font-bold text-ink mb-1.5">NT$ 0</div>
+            <p id="home-card-stocks-sub" class="text-xs text-mist-600">未實現損益 NT$ 0</p>
+          </div>
+        </div>
+
+        <!-- 卡片 3：存款 -->
+        <div onclick="switchTab('savings')" class="collage-card collage-card-hover rounded-2xl overflow-hidden cursor-pointer relative group">
+          <!-- 視窗頂欄 -->
+          <div class="bg-mist-200 border-b-[1.5px] border-ink px-3.5 py-1.5 flex items-center justify-between">
+            <span class="font-pixel text-[11px] font-bold text-ink">03. SAVINGS_BOX</span>
+            <span class="retro-x-circle text-[10px]">→</span>
+          </div>
+          <!-- 角落拼貼幾何裝飾 -->
+          <span class="w-3 h-3 rounded-full bg-mint-200 absolute bottom-3 right-3 pointer-events-none"></span>
+          <span class="w-2.5 h-2.5 bg-sakura-200 absolute bottom-3 right-7 pointer-events-none"></span>
+
+          <div class="p-5">
+            <div class="flex items-center gap-2.5 mb-2">
+              <div class="w-9 h-9 rounded-xl bg-mist-100 border border-ink flex items-center justify-center text-mist-600">
+                <i class="fa-solid fa-piggy-bank"></i>
+              </div>
+              <span class="text-xs font-bold text-mist-600">存款目標與帳戶（銀行總額）</span>
+            </div>
+            <div id="home-card-savings" class="text-2xl font-bold text-ink mb-1.5">NT$ 0</div>
+            <p id="home-card-savings-sub" class="text-xs text-mist-600">存錢目標平均達成率 0%</p>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- 首頁雙欄拼貼區：下個月溫和理財建議 + 願景筆記照片牆 (參考圖 1 活頁紙與圖 2 香氛卡片感) -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- 左欄：下個月無痛微調建議 (活頁紙打孔造型，參考圖 1) -->
+        <div class="lg:col-span-6 collage-card rounded-2xl overflow-hidden flex flex-col justify-between binder-holes pl-4">
+          <div class="p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-dashed border-mist-400">
+              <div>
+                <span class="font-cursive text-2xl text-ink block leading-none">Gentle Advice..</span>
+                <h3 class="text-sm font-bold text-ink mt-1">下個月無痛微調理財建議</h3>
+              </div>
+              <button onclick="refreshAdviceWithToast()" class="retro-btn px-3 py-1 rounded-full bg-mint-100 hover:bg-mint-200 text-ink text-xs font-bold flex items-center gap-1">
+                <i class="fa-solid fa-sparkles text-[11px]"></i> 重新分析
+              </button>
+            </div>
+
+            <div id="home-advice-box" class="space-y-3 mt-3">
+              <!-- 由 JS 動態生成精簡建議 -->
+            </div>
+          </div>
+
+          <div class="px-5 sm:px-6 py-3 bg-sakura-50/80 border-t border-ink/20 flex items-center justify-between text-xs text-mist-600">
+            <span>✿ 不劇烈改變生活，每次僅微調 5%～8%</span>
+            <button onclick="switchTab('expense')" class="text-ink font-bold underline decoration-sakura-400 decoration-2 hover:text-sakura-400">去記一筆 →</button>
+          </div>
+        </div>
+
+        <!-- 右欄：願景板與理財筆記照片牆 (參考圖 2 底部卡片拼貼) -->
+        <div class="lg:col-span-6 collage-card rounded-2xl overflow-hidden flex flex-col">
+          <div class="bg-sakura-50 border-b-[1.5px] border-ink px-4 py-2 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="font-cursive text-xl text-ink leading-none">One day..</span>
+              <span class="text-xs font-bold text-ink">本月存錢筆記與願景照</span>
+            </div>
+            <span class="font-pixel text-[10px] text-mist-600">WISH_BOARD</span>
+          </div>
+
+          <div class="p-5 flex-1 flex flex-col">
+            <form onsubmit="handleAddNote(event)" class="space-y-2.5 bg-mist-100/70 p-3.5 rounded-xl border border-ink/30 mb-3.5">
+              <textarea id="note-text" rows="2" required placeholder="寫下本月小目標（例如：這個月預計存 $15,000，少喝飲料多買 00878 ♡）" class="w-full px-3 py-2 rounded-xl border border-ink/40 focus:border-ink outline-none text-xs sm:text-sm bg-white resize-none"></textarea>
+              <div class="flex items-center justify-between gap-2">
+                <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-ink hover:bg-sakura-50 text-xs font-semibold text-ink transition">
+                  <i class="fa-solid fa-camera text-sakura-400"></i>
+                  <span id="note-file-label">上傳激勵照片</span>
+                  <input type="file" id="note-image-input" accept="image/*" onchange="previewNoteImage(event)" class="hidden" />
+                </label>
+                <button type="submit" class="retro-btn px-4 py-1.5 rounded-full bg-sakura-200 hover:bg-sakura-300 text-ink text-xs font-bold">
+                  貼上筆記 ♡
+                </button>
+              </div>
+              <div id="note-image-preview-box" class="hidden relative mt-2">
+                <img id="note-image-preview" src="" alt="預覽照片" class="w-full h-28 object-cover rounded-xl border border-ink" />
+                <button type="button" onclick="clearNoteImageInput()" class="retro-x-circle absolute top-1.5 right-1.5">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+            </form>
+
+            <div id="notes-list" class="space-y-2.5 max-h-56 overflow-y-auto pr-1">
+              <!-- 筆記由 JS 渲染 -->
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </div>
+
+    <!-- ==================== 分頁 1：記帳與現金流 (EXPENSE) ==================== -->
+    <div id="view-expense" class="hidden space-y-6">
+      <div class="flex items-center justify-between bg-sakura-100 border-[1.5px] border-ink rounded-2xl px-4 py-3 shadow-[3px_3px_0px_#232325]">
+        <div>
+          <span class="font-pixel text-[10px] text-ink block">CHAPTER 01 // CASHFLOW</span>
+          <h2 class="text-base sm:text-lg font-bold text-ink">記帳與現金流</h2>
+        </div>
+        <button onclick="switchTab('home')" class="retro-btn text-xs font-bold text-ink bg-white px-3.5 py-1.5 rounded-full">
+          ← 回首頁
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 左側：收支記錄表單 -->
+        <div class="lg:col-span-6 collage-card rounded-2xl overflow-hidden h-fit">
+          <div class="bg-mist-100 border-b-[1.5px] border-ink px-4 py-2 flex items-center justify-between">
+            <span class="text-xs font-bold text-ink">✎ 新增一筆收支紀錄</span>
+            <span class="font-pixel text-[10px] text-mist-600">NEW_ENTRY</span>
+          </div>
+
+          <form onsubmit="handleAddTransaction(event, 'main')" class="p-5 space-y-4">
+            <div class="grid grid-cols-2 gap-2 p-1 bg-mist-100 rounded-xl border border-ink/30">
+              <label class="cursor-pointer">
+                <input type="radio" name="mainTxType" value="expense" checked onchange="updateCategorySelect('main')" class="peer sr-only" />
+                <div class="text-center py-2 rounded-lg text-xs sm:text-sm font-bold text-mist-600 peer-checked:bg-sakura-200 peer-checked:text-ink peer-checked:border peer-checked:border-ink transition">
+                  支出花費 (-)
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="mainTxType" value="income" onchange="updateCategorySelect('main')" class="peer sr-only" />
+                <div class="text-center py-2 rounded-lg text-xs sm:text-sm font-bold text-mist-600 peer-checked:bg-mint-200 peer-checked:text-ink peer-checked:border peer-checked:border-ink transition">
+                  收入入帳 (+)
+                </div>
+              </label>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-ink mb-1">金額 (NT$)</label>
+                <input type="number" id="main-tx-amount" required min="1" step="1" placeholder="例如：150" class="w-full px-3.5 py-2 rounded-xl border border-ink focus:bg-sakura-50/40 outline-none text-base font-bold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-ink mb-1">分類項目</label>
+                <select id="main-tx-category" required class="w-full px-3.5 py-2.5 rounded-xl border border-ink outline-none text-sm bg-white"></select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-ink mb-1">扣款 / 入帳帳戶</label>
+                <select id="main-tx-account" required class="w-full px-3.5 py-2.5 rounded-xl border border-ink outline-none text-sm bg-white"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-ink mb-1">日期</label>
+                <input type="date" id="main-tx-date" required class="w-full px-3.5 py-2 rounded-xl border border-ink outline-none text-sm bg-white" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-ink mb-1">備註說明 (選填)</label>
+              <input type="text" id="main-tx-note" placeholder="例如：草莓大福、捷運儲值、午餐" class="w-full px-3.5 py-2 rounded-xl border border-ink outline-none text-sm" />
+            </div>
+
+            <button type="submit" class="retro-btn w-full py-2.5 rounded-xl bg-sakura-200 hover:bg-sakura-300 text-ink font-bold text-sm">
+              儲存並同步更新帳戶餘額 ♡
+            </button>
+          </form>
+        </div>
+
+        <!-- 右側：消費分布圖表 -->
+        <div class="lg:col-span-6 collage-card rounded-2xl overflow-hidden flex flex-col justify-between">
+          <div class="bg-mint-100 border-b-[1.5px] border-ink px-4 py-2 flex items-center justify-between">
+            <span class="text-xs font-bold text-ink">✿ 錢花在哪裡？本月支出分布</span>
+            <span id="top-expense-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white border border-ink text-ink">尚無支出</span>
+          </div>
+          <div class="p-5 relative h-64 w-full flex items-center justify-center my-auto">
+            <canvas id="expenseChart"></canvas>
+            <div id="empty-chart-msg" class="hidden text-sm text-mist-600">目前還沒有支出紀錄，記一筆看看吧 ♡</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 近期收支明細清單 -->
+      <div class="collage-card rounded-2xl overflow-hidden">
+        <div class="bg-sakura-50 border-b-[1.5px] border-ink px-4 py-2.5 flex items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-ink">近期收支明細清單</h3>
+          <select id="tx-filter" onchange="renderTransactions()" class="text-xs font-bold px-3 py-1 rounded-full border border-ink bg-white text-ink outline-none">
+            <option value="all">顯示全部</option>
+            <option value="expense">僅看支出 (-)</option>
+            <option value="income">僅看收入 (+)</option>
+          </select>
+        </div>
+        <div id="tx-list" class="p-4 sm:p-5 space-y-2.5">
+          <!-- 明細列表由 JS 渲染 -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 分頁 2：股票與 ETF 投資 (STOCKS) ==================== -->
+    <div id="view-stocks" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-mint-100 border-[1.5px] border-ink rounded-2xl px-4 py-3 shadow-[3px_3px_0px_#232325]">
+        <div>
+          <span class="font-pixel text-[10px] text-ink block">CHAPTER 02 // MARKET_WATCH</span>
+          <h2 class="text-base sm:text-lg font-bold text-ink">股票與 ETF 投資戰情</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="simulateMarketTick()" class="retro-btn px-3 py-1.5 rounded-full text-xs font-bold bg-white hover:bg-sakura-50 text-ink flex items-center gap-1.5">
+            <i class="fa-solid fa-bolt text-sakura-400"></i> 模擬報價更新
+          </button>
+          <button onclick="openAddEtfModal()" class="retro-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-sakura-200 hover:bg-sakura-300 text-ink flex items-center gap-1.5">
+            <i class="fa-solid fa-plus"></i> 新增股票 / ETF
+          </button>
+        </div>
+      </div>
+
+      <!-- ETF 總覽摘要卡片 -->
+      <div id="etf-summary-bar" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <!-- 由 JS 渲染 -->
+      </div>
+
+      <!-- ETF 持股卡片清單 -->
+      <div id="etf-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- 由 JS 渲染 -->
+      </div>
+    </div>
+
+    <!-- ==================== 分頁 3：存款目標與帳戶 (SAVINGS) ==================== -->
+    <div id="view-savings" class="hidden space-y-6">
+      <div class="flex items-center justify-between bg-mist-200 border-[1.5px] border-ink rounded-2xl px-4 py-3 shadow-[3px_3px_0px_#232325]">
+        <div>
+          <span class="font-pixel text-[10px] text-ink block">CHAPTER 03 // DREAM_SAVINGS</span>
+          <h2 class="text-base sm:text-lg font-bold text-ink">存款目標與銀行帳戶</h2>
+        </div>
+        <button onclick="switchTab('home')" class="retro-btn text-xs font-bold text-ink bg-white px-3.5 py-1.5 rounded-full">
+          ← 回首頁
+        </button>
+      </div>
+
+      <!-- 區塊 A：各銀行帳戶餘額管理 -->
+      <div class="collage-card rounded-2xl overflow-hidden">
+        <div class="bg-mist-100 border-b-[1.5px] border-ink px-4 py-2.5 flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-ink flex items-center gap-1.5">
+              <i class="fa-solid fa-building-columns text-mist-600"></i> 各銀行帳戶餘額
+            </h3>
+          </div>
+          <button onclick="toggleModal('add-account-modal', true)" class="retro-btn px-3 py-1 rounded-full bg-white hover:bg-mint-100 text-ink text-xs font-bold flex items-center gap-1">
+            <i class="fa-solid fa-plus"></i> 新增帳戶
+          </button>
+        </div>
+
+        <div id="accounts-grid" class="p-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <!-- 帳戶卡片由 JS 渲染 -->
+        </div>
+      </div>
+
+      <!-- 區塊 B：自訂存錢項目 (虛擬信封) -->
+      <div class="collage-card rounded-2xl overflow-hidden">
+        <div class="bg-sakura-100 border-b-[1.5px] border-ink px-4 py-2.5 flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-ink flex items-center gap-1.5">
+              <i class="fa-solid fa-heart text-sakura-400"></i> 自訂存錢項目（虛擬信封）
+            </h3>
+          </div>
+          <button onclick="toggleModal('add-goal-modal', true)" class="retro-btn px-3 py-1 rounded-full bg-mint-200 hover:bg-mint-100 text-ink text-xs font-bold flex items-center gap-1">
+            <i class="fa-solid fa-plus"></i> 新增存錢項目
+          </button>
+        </div>
+
+        <div id="savings-goals-grid" class="p-5 grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- 存錢項目卡片由 JS 渲染 -->
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ==================== 彈出視窗 Modals (復古小視窗風格) ==================== -->
+
+  <!-- Modal 0: 全域快速記帳視窗 -->
+  <div id="quick-tx-modal" class="fixed inset-0 bg-ink/30 backdrop-blur-[2px] z-40 hidden items-center justify-center p-4">
+    <div class="bg-white border-[1.5px] border-ink shadow-[6px_6px_0px_#CCF7EE] rounded-2xl max-w-md w-full overflow-hidden">
+      <div class="bg-sakura-100 border-b-[1.5px] border-ink px-4 py-2 flex items-center justify-between">
+        <span class="font-pixel text-[11px] font-bold text-ink">QUICK_ENTRY.EXE // 3秒記帳</span>
+        <button onclick="toggleModal('quick-tx-modal', false)" class="retro-x-circle"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="handleAddTransaction(event, 'quick')" class="p-5 space-y-4">
+        <div class="grid grid-cols-2 gap-2 p-1 bg-mist-100 rounded-xl border border-ink/30">
+          <label class="cursor-pointer">
+            <input type="radio" name="quickTxType" value="expense" checked onchange="updateCategorySelect('quick')" class="peer sr-only" />
+            <div class="text-center py-2 rounded-lg text-xs font-bold text-mist-600 peer-checked:bg-sakura-200 peer-checked:text-ink peer-checked:border peer-checked:border-ink transition">支出花費 (-)</div>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="quickTxType" value="income" onchange="updateCategorySelect('quick')" class="peer sr-only" />
+            <div class="text-center py-2 rounded-lg text-xs font-bold text-mist-600 peer-checked:bg-mint-200 peer-checked:text-ink peer-checked:border peer-checked:border-ink transition">收入入帳 (+)</div>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-ink mb-1">金額 (NT$)</label>
+            <input type="number" id="quick-tx-amount" required min="1" step="1" placeholder="120" class="w-full px-3.5 py-2 rounded-xl border border-ink text-base font-bold outline-none focus:bg-sakura-50/40" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-ink mb-1">分類</label>
+            <select id="quick-tx-category" required class="w-full px-3.5 py-2.5 rounded-xl border border-ink text-sm bg-white outline-none"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-ink mb-1">帳戶</label>
+            <select id="quick-tx-account" required class="w-full px-3.5 py-2.5 rounded-xl border border-ink text-sm bg-white outline-none"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-ink mb-1">日期</label>
+            <input type="date" id="quick-tx-date" required class="w-full px-3.5 py-2 rounded-xl border border-ink text-sm outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-ink mb-1">備註 (選填)</label>
+          <input type="text" id="quick-tx-note" placeholder="例如：抹茶拿鐵、午餐便當" class="w-full px-3.5 py-2 rounded-xl border border-ink text-sm outline-none" />
+        </div>
+
+        <button type="submit" class="retro-btn w-full py-2.5 rounded-xl text-sm font-bold text-ink bg-sakura-200 hover:bg-sakura-300">
+          儲存並更新餘額 ♡
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 1: 新增銀行帳戶 -->
+  <div id="add-account-modal" class="fixed inset-0 bg-ink/30 backdrop-blur-[2px] z-40 hidden items-center justify-center p-4">
+    <div class="bg-white border-[1.5px] border-ink shadow-[6px_6px_0px_#D8DFE8] rounded-2xl max-w-md w-full overflow-hidden">
+      <div class="bg-mist-200 border-b-[1.5px] border-ink px-4 py-2 flex items-center justify-between">
+        <span class="font-pixel text-[11px] font-bold text-ink">ADD_ACCOUNT.EXE</span>
+        <button onclick="toggleModal('add-account-modal', false)" class="retro-x-circle"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="handleAddAccount(event)" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-ink mb-1">帳戶名稱</label>
+          <input type="text" id="acc-name" required placeholder="例如：台新 Richart 活存戶" class="w-full px-3.5 py-2 rounded-xl border border-ink text-sm outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-ink mb-1">目前餘額 (NT$)</label>
+          <input type="number" id="acc-balance" required min="0" step="1" placeholder="10000" class="w-full px-3.5 py-2 rounded-xl border border-ink text-sm outline-none" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="toggleModal('add-account-modal', false)" class="px-4 py-1.5 rounded-xl text-xs font-bold text-ink bg-mist-100 border border-ink">取消</button>
+          <button type="submit" class="retro-btn px-4 py-1.5 rounded-xl text-xs font-bold text-ink bg-mint-200">儲存帳戶</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 1B: 手動微調銀行帳戶餘額 -->
+  <div id="adjust-account-modal" class="fixed inset-0 bg-ink/30 backdrop-blur-[2px] z-40 hidden items-center justify-center p-4">
+    <div class="bg-white border-[1.5px] border-ink shadow-[6px_6px_0px_#D8DFE8] rounded-2xl max-w-sm w-full overflow-hidden">
+      <div class="bg-mist-200 border-b-[1.5px] border-ink px-4 py-2 flex items-center justify-between">
+        <span id="adjust-acc-title" class="text-xs font-bold text-ink">調整帳戶餘額</span>
+        <button onclick="toggleModal('adjust-account-modal', false)" class="retro-x-circle"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="handleAdjustAccount(event)" class="p-5 space-y-4">
+        <input type="hidden" id="adjust-acc-id" />
+        <div>
+          <label class="block text-xs font-bold text-ink mb-1">輸入最新正確餘額 (NT$)</label>
+          <input type="number" id="adjust-acc-balance" required min="0" step="1" class="w-full px-3.5 py-2 rounded-xl border border-ink text-base font-bold outline-none" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="toggleModal('adjust-account-modal', false)" class="px-4 py-1.5 rounded-xl text-xs font-bold text-ink bg-mist-100 border border-ink">取消</button>
+          <button type="submit" class="retro-btn px-4 py-1.5 rounded-xl text-xs font-bold text-ink bg-mint-200">更新餘額</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: 新增存錢項目 -->
+  <div id="add-goal-modal" class="fixed inset-0 bg-ink/30 backdrop-blur-[2px] z-40 hidden items-center justify-center p-4">
+    <div class="bg-white border-[1.5px] border-ink shadow-[6px_6px_0px_#F2C1D4] rounded-2xl max-w-md w-full overflow-hidden">
+      <div class="bg-sakura-100 border-b-[1.5px] border-ink px-4 py-2 flex items-center justify-between">
+        <span class="font-pixel text-[11px] font-bold text-ink">NEW_SAVING_GOAL.EXE</span>
+        <button onclick="toggleModal('add-goal-modal', false)" class="retro-x-circle"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="handleAddGoal(event)" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-ink mb-1">存錢項目名稱</label>
+          <input type="text" id="goal-name" required placeholder="例如：緊急預備金、東京旅遊基金、ETF 加碼金" class="w-full px-3.5 py-2 rounded-xl border border-ink text-sm outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-ink mb-1">目標總金額 (NT$)</label>
+            <input type="number" id="goal-target" required min="100" step="100" placeholder="100000" class="w-full px-3.5 py-2 rounded-xl border border-ink text-sm outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-ink mb-1">目前已存金額 (NT$)</label>
+            <input type="number" id="goal-current" required min="0" step="1" placeholder="20000" class="w-full px-3.5 py-2 rounded-xl border border-ink text-sm outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-ink mb-1">本月已存入金額 (NT$)</label>
+          <input type="number" id="goal-monthly" required min="0" step="1" value="0" class="w-full px-3.5 py-2 rounded-xl border border-ink text-sm outline-none" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="toggleModal('add-goal-modal', false)" class="px-4 py-1.5 rounded-xl text-xs font-bold text-ink bg-mist-100 border border-ink">取消</button>
+          <button type="submit" class="retro-btn px-4 py-1.5 rounded-xl text-xs font-bold text-ink bg-sakura-200">建立目標 ♡</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: 存錢項目存入/提領 -->
+  <div id="adjust-goal-modal" class="fixed inset-0 bg-ink/30 backdrop-blur-[2px] z-40 hidden items-center justify-center p-4">
+    <div class="bg-white border-[1.5px] border-ink shadow-[6px_6px_0px_#F2C1D4] rounded-2xl max-w-sm w-full overflow-hidden">
+      <div class="bg-sakura-100 border-b-[1.5px] border-ink px-4 py-2 flex items-center justify-between">
+        <span id="adjust-goal-title" class="text-xs font-bold text-ink">更新存錢進度</span>
+        <button onclick="toggleModal('adjust-goal-modal', false)" class="retro-x-circle"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="handleAdjustGoal(event)" class="p-5 space-y-4">
+        <input type="hidden" id="adjust-goal-id" />
+        <div class="grid grid-cols-2 gap-2 p-1 bg-mist-100 rounded-xl border border-ink/30">
+          <label class="cursor-pointer">
+            <input type="radio" name="goalAction" value="deposit" checked class="peer sr-only" />
+            <div class="text-center py-2 rounded-lg text-xs font-bold text-mist-600 peer-checked:bg-mint-200 peer-checked:text-ink peer-checked:border peer-checked:border-ink transition">存入一筆 (+)</div>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="goalAction" value="withdraw" class="peer sr-only" />
+            <div class="text-center py-2 rounded-lg text-xs font-bold text-mist-600 peer-checked:bg-sakura-200 peer-checked:text-ink peer-checked:border peer-checked:border-ink transition">提領動用 (-)</div>
+          </label>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-ink mb-1">變動金額 (NT$)</label>
+          <input type="number" id="adjust-goal-amount" required min="1" step="1" placeholder="例如：3000" class="w-full px-3.5 py-2 rounded-xl border border-ink text-base font-bold outline-none" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="toggleModal('adjust-goal-modal', false)" class="px-4 py-1.5 rounded-xl text-xs font-bold text-ink bg-mist-100 border border-ink">取消</button>
+          <button type="submit" class="retro-btn px-4 py-1.5 rounded-xl text-xs font-bold text-ink bg-mint-200">確認更新</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 4: 新增 / 編輯 ETF 持股與技術指標 -->
+  <div id="add-etf-modal" class="fixed inset-0 bg-ink/30 backdrop-blur-[2px] z-40 hidden items-center justify-center p-4">
+    <div class="bg-white border-[1.5px] border-ink shadow-[6px_6px_0px_#CCF7EE] rounded-2xl max-w-lg w-full overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="bg-mint-100 border-b-[1.5px] border-ink px-4 py-2 flex items-center justify-between shrink-0">
+        <span id="etf-modal-title" class="text-xs font-bold text-ink">新增股票 / ETF 投資項目</span>
+        <button onclick="closeEtfModal()" class="retro-x-circle"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="handleSaveEtf(event)" class="p-5 space-y-4 overflow-y-auto">
+        <input type="hidden" id="etf-edit-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-ink mb-1">股票代號與名稱</label>
+            <input type="text" id="etf-name" required placeholder="例如：0050 元大台灣50" class="w-full px-3.5 py-2 rounded-xl border border-ink text-sm outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-ink mb-1">持有股數</label>
+            <input type="number" id="etf-shares" required min="1" step="1" placeholder="1000" class="w-full px-3.5 py-2 rounded-xl border border-ink text-sm outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-ink mb-1">買進均價 (NT$)</label>
+            <input type="number" id="etf-avg-price" required min="0.01" step="0.01" placeholder="180.5" class="w-full px-3.5 py-2 rounded-xl border border-ink text-sm outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-ink mb-1">目前市價 (NT$)</label>
+            <input type="number" id="etf-curr-price" required min="0.01" step="0.01" placeholder="196.2" class="w-full px-3.5 py-2 rounded-xl border border-ink text-sm outline-none" />
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-sakura-50/70 border border-ink space-y-3">
+          <div class="text-xs font-bold text-ink flex items-center gap-1.5">
+            <span>✿ 技術面狀態設定（MA 均線與 KD 線）</span>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-ink mb-1">移動平均線 (MA) 狀態</label>
+            <select id="etf-ma-status" class="w-full px-3 py-2 rounded-xl border border-ink text-sm bg-white outline-none">
+              <option value="多頭排列 (站上 5MA/20MA/60MA)">多頭排列 (站上 5MA/20MA/60MA)</option>
+              <option value="站上月線 (20MA 之上偏多)">站上月線 (20MA 之上偏多)</option>
+              <option value="季線支撐 (回測 60MA 有守)">季線支撐 (回測 60MA 有守)</option>
+              <option value="跌破週線 (5MA 之下震盪)">跌破週線 (5MA 之下震盪)</option>
+              <option value="跌破月線 (20MA 之下整理)">跌破月線 (20MA 之下整理)</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-ink mb-1">即時 K 值 (0~100)</label>
+              <input type="number" id="etf-k-val" required min="0" max="100" step="0.1" value="55.0" class="w-full px-3 py-2 rounded-xl border border-ink text-sm bg-white outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-ink mb-1">即時 D 值 (0~100)</label>
+              <input type="number" id="etf-d-val" required min="0" max="100" step="0.1" value="48.5" class="w-full px-3 py-2 rounded-xl border border-ink text-sm bg-white outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeEtfModal()" class="px-4 py-1.5 rounded-xl text-xs font-bold text-ink bg-mist-100 border border-ink">取消</button>
+          <button type="submit" class="retro-btn px-5 py-1.5 rounded-xl text-xs font-bold text-ink bg-mint-200">儲存持股資訊 ♡</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 核心應用程式邏輯 ==================== -->
+  <script>
+    const STORAGE_KEY = 'tw_beginner_finance_app_v2';
+
+    // 貼近台灣理財新手的預設示範數據
+    function getDemoState() {
+      const today = new Date().toISOString().split('T')[0];
+      const d1 = new Date(Date.now() - 86400000 * 1).toISOString().split('T')[0];
+      const d2 = new Date(Date.now() - 86400000 * 2).toISOString().split('T')[0];
+      const d3 = new Date(Date.now() - 86400000 * 4).toISOString().split('T')[0];
+
+      return {
+        activeTab: 'home',
+        accounts: [
+          { id: 'acc-1', name: '國泰 CUBE 薪轉戶', balance: 42500 },
+          { id: 'acc-2', name: '台新 Richart 數位活存', balance: 15800 },
+          { id: 'acc-3', name: '永豐大戶 證券交割戶', balance: 28000 }
+        ],
+        transactions: [
+          { id: 'tx-1', type: 'income', amount: 48000, accountId: 'acc-1', category: '薪資收入', date: d3, note: '本月薪水入帳' },
+          { id: 'tx-2', type: 'expense', amount: 11500, accountId: 'acc-1', category: '居住帳單', date: d3, note: '房租與水電網路' },
+          { id: 'tx-3', type: 'expense', amount: 5200, accountId: 'acc-2', category: '飲食消費', date: d2, note: '三餐外食與手搖飲料' },
+          { id: 'tx-4', type: 'expense', amount: 1280, accountId: 'acc-2', category: '交通通勤', date: d1, note: 'TPASS 月票與加油' },
+          { id: 'tx-5', type: 'expense', amount: 2600, accountId: 'acc-2', category: '娛樂購物', date: today, note: '日系彩妝與週末看電影' }
+        ],
+        savingsGoals: [
+          { id: 'goal-1', name: '緊急預備金', target: 120000, current: 65000, monthlyAdded: 5000 },
+          { id: 'goal-2', name: 'ETF 加碼金', target: 50000, current: 24000, monthlyAdded: 4000 },
+          { id: 'goal-3', name: '東京旅遊基金', target: 30000, current: 12000, monthlyAdded: 2000 }
+        ],
+        etfs: [
+          {
+            id: 'etf-1',
+            name: '0050 元大台灣50',
+            shares: 500,
+            avgPrice: 180.0,
+            currPrice: 196.5,
+            maStatus: '站上月線 (20MA 之上偏多)',
+            kVal: 68.5,
+            dVal: 61.2
+          },
+          {
+            id: 'etf-2',
+            name: '00878 國泰永續高股息',
+            shares: 2000,
+            avgPrice: 21.8,
+            currPrice: 22.65,
+            maStatus: '多頭排列 (站上 5MA/20MA/60MA)',
+            kVal: 42.0,
+            dVal: 38.0
+          }
+        ],
+        notes: [
+          {
+            id: 'note-1',
+            date: today,
+            text: '這個月預計存下 $15,000 ♡ 發薪日先把錢轉進緊急預備金與 ETF 加碼金，剩下的才是這個月能花的零用錢！',
+            image: ''
+          }
+        ]
+      };
+    }
+
+    let appState = loadState();
+    let expenseChartInstance = null;
+    let pendingNoteImageBase64 = '';
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && Array.isArray(parsed.accounts)) {
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.error('讀取 LocalStorage 失敗:', e);
+      }
+      return getDemoState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        showToast('儲存空間已滿（可能是照片過大），建議刪除舊照片後再試。', 'error');
+      }
+    }
+
+    function formatCurrency(num) {
+      const val = Math.round(Number(num) || 0);
+      return 'NT$ ' + val.toLocaleString('zh-TW');
+    }
+
+    // 分頁切換邏輯 (Home / Expense / Stocks / Savings)
+    function switchTab(tabName) {
+      appState.activeTab = tabName;
+      saveState();
+
+      const tabs = ['home', 'expense', 'stocks', 'savings'];
+      const activeStyles = {
+        home: ['bg-sakura-100', 'text-ink', 'border-ink', 'font-bold'],
+        expense: ['bg-sakura-200', 'text-ink', 'border-ink', 'font-bold'],
+        stocks: ['bg-mint-100', 'text-ink', 'border-ink', 'font-bold'],
+        savings: ['bg-mist-200', 'text-ink', 'border-ink', 'font-bold']
+      };
+
+      tabs.forEach(t => {
+        const viewEl = document.getElementById(`view-${t}`);
+        const navBtn = document.getElementById(`nav-tab-${t}`);
+        if (t === tabName) {
+          viewEl.classList.remove('hidden');
+          navBtn.classList.remove('border-transparent', 'text-mist-600', 'font-medium');
+          navBtn.classList.add(...activeStyles[t]);
+        } else {
+          viewEl.classList.add('hidden');
+          navBtn.classList.remove('bg-sakura-100', 'bg-sakura-200', 'bg-mint-100', 'bg-mist-200', 'text-ink', 'border-ink', 'font-bold');
+          navBtn.classList.add('border-transparent', 'text-mist-600', 'font-medium');
+        }
+      });
+
+      if (tabName === 'expense') {
+        renderExpenseChart();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Toast 提示訊息 (日系拼貼小視窗風格)
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const styles = {
+        success: 'bg-white text-ink border-ink shadow-[4px_4px_0px_#8CE3D0]',
+        error: 'bg-sakura-100 text-ink border-ink shadow-[4px_4px_0px_#232325]',
+        info: 'bg-mint-50 text-ink border-ink shadow-[4px_4px_0px_#E6A8C2]'
+      };
+      const icons = {
+        success: 'fa-heart text-sakura-400',
+        error: 'fa-circle-exclamation text-rose-500',
+        info: 'fa-sparkles text-mint-400'
+      };
+
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl border-[1.5px] text-xs sm:text-sm font-bold transition-all duration-300 transform translate-y-2 opacity-0 ${styles[type] || styles.success}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.success}"></i><span>${message}</span>`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // 自訂確認對話框
+    function openConfirm(title, message, onConfirm) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const okBtn = document.getElementById('confirm-ok-btn');
+      const cancelBtn = document.getElementById('confirm-cancel-btn');
+      const closeX = document.getElementById('confirm-close-x');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        okBtn.onclick = null;
+        cancelBtn.onclick = null;
+        closeX.onclick = null;
+      };
+
+      okBtn.onclick = () => { cleanup(); onConfirm(); };
+      cancelBtn.onclick = cleanup;
+      closeX.onclick = cleanup;
+    }
+
+    function toggleModal(modalId, show) {
+      const el = document.getElementById(modalId);
+      if (!el) return;
+      if (show) {
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      } else {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+    }
+
+    // ==================== 全畫面渲染更新 ====================
+    function renderAll() {
+      renderTopAndHomeSummary();
+      renderHomeAdvice();
+      renderNotes();
+      renderAccounts();
+      updateCategorySelect('main');
+      updateCategorySelect('quick');
+      renderTransactions();
+      renderExpenseChart();
+      renderEtfs();
+      renderSavingsGoals();
+    }
+
+    // 1. 頂部總覽與首頁三大入口卡片數據
+    function renderTopAndHomeSummary() {
+      const totalCash = appState.accounts.reduce((s, a) => s + Number(a.balance || 0), 0);
+      const totalEtfValue = appState.etfs.reduce((s, e) => s + (Number(e.shares) * Number(e.currPrice)), 0);
+      const totalEtfCost = appState.etfs.reduce((s, e) => s + (Number(e.shares) * Number(e.avgPrice)), 0);
+      const etfProfit = totalEtfValue - totalEtfCost;
+
+      const netWorth = totalCash + totalEtfValue;
+
+      const monthlyIncome = appState.transactions.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount), 0);
+      const monthlyExpense = appState.transactions.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount), 0);
+      const monthlyBalance = monthlyIncome - monthlyExpense;
+      const savingsRate = monthlyIncome > 0 ? Math.max(0, Math.round((monthlyBalance / monthlyIncome) * 100)) : 0;
+
+      // 頂部總覽條
+      document.getElementById('header-net-worth').textContent = formatCurrency(netWorth);
+      const headerBalEl = document.getElementById('header-monthly-balance');
+      headerBalEl.textContent = formatCurrency(monthlyBalance);
+      headerBalEl.className = `font-sans font-bold text-xs sm:text-sm ${monthlyBalance >= 0 ? 'text-mint-200' : 'text-sakura-200'}`;
+      document.getElementById('header-savings-rate').textContent = `本月儲蓄率 ${savingsRate}%`;
+
+      // 首頁卡片 1：記帳
+      document.getElementById('home-card-expense').textContent = formatCurrency(monthlyExpense);
+      document.getElementById('home-card-expense-sub').textContent = `本月收入 ${formatCurrency(monthlyIncome)} · 點擊查看花費分布`;
+
+      // 首頁卡片 2：股票
+      document.getElementById('home-card-stocks').textContent = formatCurrency(totalEtfValue);
+      const profitSign = etfProfit >= 0 ? '+' : '';
+      const profitColor = etfProfit >= 0 ? 'text-rose-600' : 'text-teal-700';
+      document.getElementById('home-card-stocks-sub').innerHTML = `未實現損益 <span class="font-bold ${profitColor}">${profitSign}${formatCurrency(etfProfit)}</span>`;
+
+      // 首頁卡片 3：存款
+      document.getElementById('home-card-savings').textContent = formatCurrency(totalCash);
+      let avgGoalPct = 0;
+      if (appState.savingsGoals.length > 0) {
+        const sumPct = appState.savingsGoals.reduce((acc, g) => acc + Math.min(100, (g.current / g.target) * 100), 0);
+        avgGoalPct = Math.round(sumPct / appState.savingsGoals.length);
+      }
+      document.getElementById('home-card-savings-sub').textContent = `存錢目標平均達成率 ${avgGoalPct}%`;
+    }
+
+    // 2. 首頁精簡版「下個月無痛微調建議」
+    function renderHomeAdvice() {
+      const box = document.getElementById('home-advice-box');
+      const expenses = appState.transactions.filter(t => t.type === 'expense');
+      const monthlyIncome = appState.transactions.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount), 0);
+      const monthlyExpense = expenses.reduce((s, t) => s + Number(t.amount), 0);
+      const balance = monthlyIncome - monthlyExpense;
+
+      const flexibleCats = ['飲食消費', '娛樂購物', '其他支出'];
+      const flexTotals = {};
+      expenses.forEach(e => {
+        if (flexibleCats.includes(e.category)) {
+          flexTotals[e.category] = (flexTotals[e.category] || 0) + Number(e.amount);
+        }
+      });
+
+      const sortedFlex = Object.entries(flexTotals).sort((a, b) => b[1] - a[1]);
+      const sampleEtf = appState.etfs[0] || { name: '00878', currPrice: 22.6 };
+
+      let tip1 = '';
+      if (sortedFlex.length > 0) {
+        const [catName, catAmount] = sortedFlex[0];
+        const saved = Math.round(catAmount * 0.08); // 無痛微調 8%
+        const yearlySaved = saved * 12;
+        const shares = Math.max(1, Math.floor(saved / sampleEtf.currPrice));
+        tip1 = `
+          <div class="p-3.5 rounded-xl bg-sakura-50 border border-ink/40 text-xs sm:text-sm text-ink leading-relaxed">
+            <span class="font-bold text-ink bg-sakura-200 px-2 py-0.5 rounded-full text-[11px] mr-1">♡ 支出微調</span>
+            本月<strong>「${catName}」</strong>花費 ${formatCurrency(catAmount)} 最高。下個月不需刻意節食，只要微調減少 <strong>8%（每月省下 ${formatCurrency(saved)}，一年可多存 ${formatCurrency(yearlySaved)}）</strong>，每月就能多買約 <strong>${shares} 股 ${sampleEtf.name}</strong>！
+          </div>
+        `;
+      } else {
+        tip1 = `
+          <div class="p-3.5 rounded-xl bg-sakura-50 border border-ink/40 text-xs sm:text-sm text-ink leading-relaxed">
+            <span class="font-bold text-ink bg-sakura-200 px-2 py-0.5 rounded-full text-[11px] mr-1">♡ 支出微調</span>
+            目前彈性花費控制得很溫柔穩健！持續保持隨手記帳，就能清楚掌握每一塊錢的去向。
+          </div>
+        `;
+      }
+
+      const tip2 = `
+        <div class="p-3.5 rounded-xl bg-mint-50 border border-ink/40 text-xs sm:text-sm text-ink leading-relaxed">
+          <span class="font-bold text-ink bg-mint-200 px-2 py-0.5 rounded-full text-[11px] mr-1">✿ 存錢習慣</span>
+          目前本月結餘為 <strong>${formatCurrency(balance)}</strong>。發薪日當天記得先把錢轉進「存款目標」，剩下的才是能安心花用的零用錢喔！
+        </div>
+      `;
+
+      box.innerHTML = tip1 + tip2;
+    }
+
+    function refreshAdviceWithToast() {
+      renderHomeAdvice();
+      showToast('已根據本月最新收支與持股重新分析建議 ♡');
+    }
+
+    // 3. 記帳功能
+    const EXPENSE_CATEGORIES = ['飲食消費', '交通通勤', '居住帳單', '娛樂購物', '醫療保險', '其他支出'];
+    const INCOME_CATEGORIES = ['薪資收入', 'ETF 配息', '獎金副業', '其他收入'];
+
+    function updateCategorySelect(prefix) {
+      const radioName = prefix === 'quick' ? 'quickTxType' : 'mainTxType';
+      const checkedEl = document.querySelector(`input[name="${radioName}"]:checked`);
+      const type = checkedEl ? checkedEl.value : 'expense';
+      const catSelect = document.getElementById(`${prefix}-tx-category`);
+      const list = type === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
+      if (catSelect) {
+        catSelect.innerHTML = list.map(c => `<option value="${c}">${c}</option>`).join('');
+      }
+    }
+
+    function openQuickTxModal() {
+      const dateInput = document.getElementById('quick-tx-date');
+      if (dateInput && !dateInput.value) {
+        dateInput.value = new Date().toISOString().split('T')[0];
+      }
+      updateCategorySelect('quick');
+      toggleModal('quick-tx-modal', true);
+    }
+
+    function handleAddTransaction(e, prefix) {
+      e.preventDefault();
+      const radioName = prefix === 'quick' ? 'quickTxType' : 'mainTxType';
+      const type = document.querySelector(`input[name="${radioName}"]:checked`).value;
+      const amount = Number(document.getElementById(`${prefix}-tx-amount`).value);
+      const category = document.getElementById(`${prefix}-tx-category`).value;
+      const accountId = document.getElementById(`${prefix}-tx-account`).value;
+      const date = document.getElementById(`${prefix}-tx-date`).value;
+      const note = document.getElementById(`${prefix}-tx-note`).value.trim() || category;
+
+      if (!amount || amount <= 0 || !accountId) {
+        showToast('請輸入有效金額並選擇帳戶', 'error');
+        return;
+      }
+
+      const acc = appState.accounts.find(a => a.id === accountId);
+      if (acc) {
+        acc.balance = type === 'expense' ? Number(acc.balance) - amount : Number(acc.balance) + amount;
+      }
+
+      appState.transactions.unshift({
+        id: 'tx-' + Date.now(),
+        type,
+        amount,
+        accountId,
+        category,
+        date,
+        note
+      });
+
+      saveState();
+      renderAll();
+
+      document.getElementById(`${prefix}-tx-amount`).value = '';
+      document.getElementById(`${prefix}-tx-note`).value = '';
+      if (prefix === 'quick') {
+        toggleModal('quick-tx-modal', false);
+      }
+      showToast(`已記錄${type === 'expense' ? '支出' : '收入'} ${formatCurrency(amount)}，帳戶餘額已同步 ♡`);
+    }
+
+    function renderTransactions() {
+      const filter = document.getElementById('tx-filter').value;
+      const listEl = document.getElementById('tx-list');
+      const filtered = appState.transactions.filter(t => filter === 'all' || t.type === filter);
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-8 text-sm text-mist-600">目前沒有符合條件的收支紀錄 ♡</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(tx => {
+        const acc = appState.accounts.find(a => a.id === tx.accountId);
+        const accName = acc ? acc.name : '已刪除帳戶';
+        const isExp = tx.type === 'expense';
+        return `
+          <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-white border border-ink/40 hover:bg-sakura-50/40 transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-8 h-8 rounded-full border border-ink flex items-center justify-center shrink-0 text-xs font-bold ${
+                isExp ? 'bg-sakura-100 text-ink' : 'bg-mint-100 text-ink'
+              }">
+                <i class="fa-solid ${isExp ? 'fa-minus' : 'fa-plus'}"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-bold text-ink truncate">${tx.note}</span>
+                  <span class="text-[11px] px-2 py-0.5 rounded-full bg-mist-100 border border-ink/30 text-ink shrink-0">${tx.category}</span>
+                </div>
+                <div class="text-xs text-mist-600 mt-0.5">${tx.date} · ${accName}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <span class="text-sm sm:text-base font-bold ${isExp ? 'text-rose-600' : 'text-teal-700'}">
+                ${isExp ? '-' : '+'}${formatCurrency(tx.amount).replace('NT$ ', '')}
+              </span>
+              <button onclick="deleteTransaction('${tx.id}')" class="retro-x-circle" title="刪除此筆紀錄並回沖餘額">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function deleteTransaction(txId) {
+      const tx = appState.transactions.find(t => t.id === txId);
+      if (!tx) return;
+
+      const acc = appState.accounts.find(a => a.id === tx.accountId);
+      if (acc) {
+        acc.balance = tx.type === 'expense' ? Number(acc.balance) + Number(tx.amount) : Number(acc.balance) - Number(tx.amount);
+      }
+
+      appState.transactions = appState.transactions.filter(t => t.id !== txId);
+      saveState();
+      renderAll();
+      showToast('已刪除紀錄並自動回沖帳戶餘額', 'info');
+    }
+
+    // 4. 支出分布圓餅圖 (日系馬卡龍粉藍配色)
+    function renderExpenseChart() {
+      const expenses = appState.transactions.filter(t => t.type === 'expense');
+      const canvas = document.getElementById('expenseChart');
+      const emptyMsg = document.getElementById('empty-chart-msg');
+      const topBadge = document.getElementById('top-expense-badge');
+
+      if (!canvas) return;
+
+      if (expenses.length === 0) {
+        canvas.classList.add('hidden');
+        emptyMsg.classList.remove('hidden');
+        topBadge.textContent = '尚無支出';
+        return;
+      }
+
+      canvas.classList.remove('hidden');
+      emptyMsg.classList.add('hidden');
+
+      const categoryTotals = {};
+      expenses.forEach(e => {
+        categoryTotals[e.category] = (categoryTotals[e.category] || 0) + Number(e.amount);
+      });
+
+      const sorted = Object.entries(categoryTotals).sort((a, b) => b[1] - a[1]);
+      const totalExp = expenses.reduce((s, e) => s + Number(e.amount), 0);
+      const topPct = Math.round((sorted[0][1] / totalExp) * 100);
+      topBadge.textContent = `最高：${sorted[0][0]} (${topPct}%)`;
+
+      const labels = sorted.map(s => s[0]);
+      const data = sorted.map(s => s[1]);
+      // 參考三張圖提取的日系少女配色：櫻花粉、薄荷綠、霧灰藍、奶油黃、淡紫羅蘭
+      const palette = ['#F2C1D4', '#8CE3D0', '#8C99AE', '#FBE3B9', '#D5C6E0', '#B8E0D2'];
+
+      if (expenseChartInstance) {
+        expenseChartInstance.destroy();
+      }
+
+      expenseChartInstance = new Chart(canvas, {
+        type: 'doughnut',
+        data: {
+          labels,
+          datasets: [{
+            data,
+            backgroundColor: palette.slice(0, labels.length),
+            borderWidth: 1.5,
+            borderColor: '#232325'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '58%',
+          plugins: {
+            legend: {
+              position: 'right',
+              labels: { boxWidth: 12, padding: 12, color: '#232325', font: { size: 12, weight: 'bold' } }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const pct = Math.round((ctx.raw / totalExp) * 100);
+                  return ` ${ctx.label}: NT$ ${ctx.raw.toLocaleString()} (${pct}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // 5. 股票與 ETF 戰情渲染
+    function getKdStatusInfo(k, d) {
+      const kNum = Number(k);
+      const dNum = Number(d);
+      if (kNum >= 80) {
+        return { text: `K=${kNum.toFixed(0)}, D=${dNum.toFixed(0)} · 高檔超買區`, cls: 'bg-sakura-200 text-ink border-ink' };
+      }
+      if (kNum <= 25) {
+        return { text: `K=${kNum.toFixed(0)}, D=${dNum.toFixed(0)} · 低檔超賣區`, cls: 'bg-mint-200 text-ink border-ink' };
+      }
+      if (kNum > dNum) {
+        return { text: `K=${kNum.toFixed(0)}, D=${dNum.toFixed(0)} · 黃金交叉偏多`, cls: 'bg-sakura-100 text-ink border-ink' };
+      }
+      return { text: `K=${kNum.toFixed(0)}, D=${dNum.toFixed(0)} · 整理觀察區`, cls: 'bg-mist-100 text-ink border-ink' };
+    }
+
+    function getMaBadgeColor(status) {
+      if (status.includes('多頭') || status.includes('站上月線')) {
+        return 'bg-sakura-100 text-ink border-ink';
+      }
+      if (status.includes('季線')) {
+        return 'bg-amber-100 text-ink border-ink';
+      }
+      return 'bg-mint-100 text-ink border-ink';
+    }
+
+    function renderEtfs() {
+      const summaryBar = document.getElementById('etf-summary-bar');
+      const grid = document.getElementById('etf-cards-grid');
+
+      let totalCost = 0;
+      let totalValue = 0;
+      appState.etfs.forEach(e => {
+        totalCost += Number(e.shares) * Number(e.avgPrice);
+        totalValue += Number(e.shares) * Number(e.currPrice);
+      });
+
+      const unrealized = totalValue - totalCost;
+      const returnPct = totalCost > 0 ? ((unrealized / totalCost) * 100).toFixed(2) : '0.00';
+      const isUp = unrealized >= 0;
+
+      summaryBar.innerHTML = `
+        <div class="bg-white p-3.5 rounded-2xl border-[1.5px] border-ink shadow-[3px_3px_0px_#D8DFE8]">
+          <span class="font-pixel text-[10px] text-mist-600 block">TOTAL_COST</span>
+          <strong class="text-sm sm:text-base font-bold text-ink">${formatCurrency(totalCost)}</strong>
+        </div>
+        <div class="bg-white p-3.5 rounded-2xl border-[1.5px] border-ink shadow-[3px_3px_0px_#CCF7EE]">
+          <span class="font-pixel text-[10px] text-mist-600 block">MARKET_VALUE</span>
+          <strong class="text-sm sm:text-base font-bold text-ink">${formatCurrency(totalValue)}</strong>
+        </div>
+        <div class="bg-white p-3.5 rounded-2xl border-[1.5px] border-ink shadow-[3px_3px_0px_#F2C1D4]">
+          <span class="font-pixel text-[10px] text-mist-600 block">PROFIT_LOSS</span>
+          <strong class="text-sm sm:text-base font-bold ${isUp ? 'text-rose-600' : 'text-teal-700'}">
+            ${isUp ? '+' : ''}${formatCurrency(unrealized)}
+          </strong>
+        </div>
+        <div class="bg-white p-3.5 rounded-2xl border-[1.5px] border-ink shadow-[3px_3px_0px_#D8DFE8]">
+          <span class="font-pixel text-[10px] text-mist-600 block">RETURN_RATE</span>
+          <strong class="text-sm sm:text-base font-bold ${isUp ? 'text-rose-600' : 'text-teal-700'}">
+            ${isUp ? '+' : ''}${returnPct}%
+          </strong>
+        </div>
+      `;
+
+      if (appState.etfs.length === 0) {
+        grid.innerHTML = `<div class="col-span-full collage-card rounded-2xl p-10 text-center text-sm text-mist-600">尚未新增任何股票或 ETF，點擊右上方按鈕新增你的持股吧 ♡</div>`;
+        return;
+      }
+
+      grid.innerHTML = appState.etfs.map(etf => {
+        const shares = Number(etf.shares);
+        const avg = Number(etf.avgPrice);
+        const curr = Number(etf.currPrice);
+        const marketVal = shares * curr;
+        const profit = (curr - avg) * shares;
+        const pct = avg > 0 ? (((curr - avg) / avg) * 100).toFixed(2) : '0.00';
+        const up = profit >= 0;
+        const kdInfo = getKdStatusInfo(etf.kVal, etf.dVal);
+
+        return `
+          <div class="collage-card rounded-2xl overflow-hidden flex flex-col justify-between">
+            <!-- 卡片頂部視窗列 -->
+            <div class="bg-sakura-50 border-b-[1.5px] border-ink px-4 py-2 flex items-center justify-between">
+              <span class="text-sm font-bold text-ink">✿ ${etf.name}</span>
+              <button onclick="deleteEtf('${etf.id}')" class="retro-x-circle" title="移除標的">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+
+            <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span class="text-xs font-medium text-mist-600">持有 ${shares.toLocaleString()} 股 · 市值 ${formatCurrency(marketVal)}</span>
+                  <div class="text-right">
+                    <span class="text-base font-bold ${up ? 'text-rose-600' : 'text-teal-700'}">${up ? '+' : ''}${pct}%</span>
+                    <span class="text-xs font-bold block ${up ? 'text-rose-600' : 'text-teal-700'}">${up ? '+' : ''}${formatCurrency(profit).replace('NT$ ', '')}</span>
+                  </div>
+                </div>
+
+                <!-- 價格對照條 -->
+                <div class="grid grid-cols-2 gap-2 p-3 rounded-xl bg-mist-100/70 border border-ink/30 text-xs mb-3">
+                  <div>
+                    <span class="text-mist-600 block">買進均價</span>
+                    <strong class="text-ink text-sm">${avg.toFixed(2)} 元</strong>
+                  </div>
+                  <div>
+                    <span class="text-mist-600 block">目前市價</span>
+                    <strong class="text-ink text-sm">${curr.toFixed(2)} 元</strong>
+                  </div>
+                </div>
+
+                <!-- 技術面狀態標籤 (MA 均線 & KD 線) -->
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between gap-2 text-xs">
+                    <span class="text-mist-600 font-bold shrink-0">MA 均線狀態：</span>
+                    <span class="px-2.5 py-0.5 rounded-full font-bold border text-[11px] truncate ${getMaBadgeColor(etf.maStatus)}">${etf.maStatus}</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 text-xs">
+                    <span class="text-mist-600 font-bold shrink-0">KD 線狀態：</span>
+                    <span class="px-2.5 py-0.5 rounded-full font-bold border text-[11px] truncate ${kdInfo.cls}">${kdInfo.text}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-dashed border-mist-400 flex items-center justify-end">
+                <button onclick="openEditEtfModal('${etf.id}')" class="retro-btn px-3.5 py-1.5 rounded-full bg-mint-100 hover:bg-mint-200 text-ink text-xs font-bold">
+                  <i class="fa-solid fa-sliders mr-1"></i> 更新報價 / 指標
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openAddEtfModal() {
+      document.getElementById('etf-modal-title').textContent = '新增股票 / ETF 投資項目';
+      document.getElementById('etf-edit-id').value = '';
+      document.getElementById('etf-name').value = '';
+      document.getElementById('etf-shares').value = '';
+      document.getElementById('etf-avg-price').value = '';
+      document.getElementById('etf-curr-price').value = '';
+      document.getElementById('etf-k-val').value = '50.0';
+      document.getElementById('etf-d-val').value = '45.0';
+      toggleModal('add-etf-modal', true);
+    }
+
+    function openEditEtfModal(etfId) {
+      const etf = appState.etfs.find(e => e.id === etfId);
+      if (!etf) return;
+      document.getElementById('etf-modal-title').textContent = `更新「${etf.name}」資訊`;
+      document.getElementById('etf-edit-id').value = etf.id;
+      document.getElementById('etf-name').value = etf.name;
+      document.getElementById('etf-shares').value = etf.shares;
+      document.getElementById('etf-avg-price').value = etf.avgPrice;
+      document.getElementById('etf-curr-price').value = etf.currPrice;
+      document.getElementById('etf-ma-status').value = etf.maStatus;
+      document.getElementById('etf-k-val').value = etf.kVal;
+      document.getElementById('etf-d-val').value = etf.dVal;
+      toggleModal('add-etf-modal', true);
+    }
+
+    function closeEtfModal() {
+      toggleModal('add-etf-modal', false);
+    }
+
+    function handleSaveEtf(e) {
+      e.preventDefault();
+      const editId = document.getElementById('etf-edit-id').value;
+      const payload = {
+        name: document.getElementById('etf-name').value.trim(),
+        shares: Number(document.getElementById('etf-shares').value),
+        avgPrice: Number(document.getElementById('etf-avg-price').value),
+        currPrice: Number(document.getElementById('etf-curr-price').value),
+        maStatus: document.getElementById('etf-ma-status').value,
+        kVal: Number(document.getElementById('etf-k-val').value),
+        dVal: Number(document.getElementById('etf-d-val').value)
+      };
+
+      if (editId) {
+        const idx = appState.etfs.findIndex(item => item.id === editId);
+        if (idx !== -1) {
+          appState.etfs[idx] = { ...appState.etfs[idx], ...payload };
+          showToast(`已更新「${payload.name}」最新報價與技術指標 ♡`);
+        }
+      } else {
+        appState.etfs.push({ id: 'etf-' + Date.now(), ...payload });
+        showToast(`已新增投資項目「${payload.name}」♡`);
+      }
+
+      saveState();
+      renderAll();
+      closeEtfModal();
+    }
+
+    function deleteEtf(etfId) {
+      openConfirm('移除投資項目', '確定要移除這檔股票/ETF 嗎？', () => {
+        appState.etfs = appState.etfs.filter(e => e.id !== etfId);
+        saveState();
+        renderAll();
+        showToast('已移除投資項目', 'info');
+      });
+    }
+
+    function simulateMarketTick() {
+      if (appState.etfs.length === 0) {
+        showToast('目前沒有持股可模擬更新', 'error');
+        return;
+      }
+      appState.etfs.forEach(etf => {
+        const changeRatio = (Math.random() - 0.48) * 0.025;
+        etf.currPrice = Math.max(1, Number((etf.currPrice * (1 + changeRatio)).toFixed(2)));
+        const kDelta = (Math.random() - 0.48) * 6;
+        etf.kVal = Math.min(98, Math.max(5, Number((etf.kVal + kDelta).toFixed(1))));
+        etf.dVal = Math.min(95, Math.max(8, Number((etf.dVal + kDelta * 0.6).toFixed(1))));
+      });
+      saveState();
+      renderAll();
+      showToast('已模擬最新盤中市價與 KD 指標跳動 ✿', 'info');
+    }
+
+    // 6. 銀行帳戶與自訂存錢項目渲染
+    function renderAccounts() {
+      const grid = document.getElementById('accounts-grid');
+      const mainSelect = document.getElementById('main-tx-account');
+      const quickSelect = document.getElementById('quick-tx-account');
+
+      const optionsHtml = appState.accounts.length > 0
+        ? appState.accounts.map(a => `<option value="${a.id}">${a.name} (${formatCurrency(a.balance)})</option>`).join('')
+        : `<option value="">請先新增銀行帳戶</option>`;
+
+      if (mainSelect) mainSelect.innerHTML = optionsHtml;
+      if (quickSelect) quickSelect.innerHTML = optionsHtml;
+
+      if (!grid) return;
+
+      if (appState.accounts.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-6 text-sm text-mist-600">尚未建立銀行帳戶，點擊右上方按鈕新增吧 ♡</div>`;
+        return;
+      }
+
+      grid.innerHTML = appState.accounts.map(acc => `
+        <div class="p-4 rounded-2xl bg-mist-100/60 border-[1.5px] border-ink flex flex-col justify-between gap-3 relative">
+          <div class="flex items-start justify-between gap-2">
+            <span class="text-sm font-bold text-ink">✿ ${acc.name}</span>
+            <button onclick="deleteAccount('${acc.id}')" class="retro-x-circle" title="刪除帳戶">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+          <div class="flex items-end justify-between gap-2">
+            <div class="text-lg sm:text-xl font-bold text-ink">${formatCurrency(acc.balance)}</div>
+            <button onclick="openAdjustAccountModal('${acc.id}')" class="retro-btn px-2.5 py-1 rounded-full bg-white hover:bg-mint-100 text-xs font-bold text-ink">
+              修改餘額
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function handleAddAccount(e) {
+      e.preventDefault();
+      const name = document.getElementById('acc-name').value.trim();
+      const balance = Number(document.getElementById('acc-balance').value) || 0;
+      if (!name) return;
+
+      appState.accounts.push({ id: 'acc-' + Date.now(), name, balance });
+      saveState();
+      renderAll();
+      e.target.reset();
+      toggleModal('add-account-modal', false);
+      showToast(`已新增帳戶「${name}」♡`);
+    }
+
+    function openAdjustAccountModal(accId) {
+      const acc = appState.accounts.find(a => a.id === accId);
+      if (!acc) return;
+      document.getElementById('adjust-acc-id').value = acc.id;
+      document.getElementById('adjust-acc-title').textContent = `調整「${acc.name}」餘額`;
+      document.getElementById('adjust-acc-balance').value = acc.balance;
+      toggleModal('adjust-account-modal', true);
+    }
+
+    function handleAdjustAccount(e) {
+      e.preventDefault();
+      const accId = document.getElementById('adjust-acc-id').value;
+      const newBalance = Number(document.getElementById('adjust-acc-balance').value) || 0;
+      const acc = appState.accounts.find(a => a.id === accId);
+      if (acc) {
+        acc.balance = newBalance;
+        saveState();
+        renderAll();
+        toggleModal('adjust-account-modal', false);
+        showToast(`已更新「${acc.name}」餘額為 ${formatCurrency(newBalance)}`);
+      }
+    }
+
+    function deleteAccount(accId) {
+      if (appState.accounts.length <= 1) {
+        showToast('至少需保留一個銀行帳戶以進行記帳。', 'error');
+        return;
+      }
+      openConfirm('刪除銀行帳戶', '確定要刪除此帳戶嗎？', () => {
+        appState.accounts = appState.accounts.filter(a => a.id !== accId);
+        saveState();
+        renderAll();
+        showToast('已刪除帳戶', 'info');
+      });
+    }
+
+    function renderSavingsGoals() {
+      const grid = document.getElementById('savings-goals-grid');
+      if (!grid) return;
+
+      if (appState.savingsGoals.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-mist-600">尚未設定存錢目標，點擊右上方建立你的第一個存錢信封吧 ♡</div>`;
+        return;
+      }
+
+      grid.innerHTML = appState.savingsGoals.map(goal => {
+        const pct = Math.min(100, Math.round((goal.current / goal.target) * 100));
+        return `
+          <div class="p-4 rounded-2xl bg-sakura-50/70 border-[1.5px] border-ink flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-1.5">
+                <h4 class="text-base font-bold text-ink">♡ ${goal.name}</h4>
+                <button onclick="deleteGoal('${goal.id}')" class="retro-x-circle" title="刪除項目">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+              <div class="flex items-baseline justify-between text-xs text-mist-600 mb-2">
+                <span>已存 <strong class="text-ink text-sm">${formatCurrency(goal.current)}</strong></span>
+                <span>目標 ${formatCurrency(goal.target)}</span>
+              </div>
+              <div class="w-full h-3 bg-white border border-ink rounded-full overflow-hidden mb-1.5">
+                <div class="h-full bg-sakura-300 border-r border-ink transition-all duration-500" style="width: ${pct}%"></div>
+              </div>
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-ink">達成 ${pct}%</span>
+                <span class="text-mist-600">本月存入 +${formatCurrency(goal.monthlyAdded || 0).replace('NT$ ', '')}</span>
+              </div>
+            </div>
+
+            <button onclick="openAdjustGoalModal('${goal.id}')" class="retro-btn w-full py-1.5 rounded-full bg-mint-100 hover:bg-mint-200 text-ink text-xs font-bold">
+              存入一筆錢 / 提領
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleAddGoal(e) {
+      e.preventDefault();
+      const name = document.getElementById('goal-name').value.trim();
+      const target = Number(document.getElementById('goal-target').value);
+      const current = Number(document.getElementById('goal-current').value) || 0;
+      const monthlyAdded = Number(document.getElementById('goal-monthly').value) || 0;
+
+      if (!name || target <= 0) return;
+
+      appState.savingsGoals.push({ id: 'goal-' + Date.now(), name, target, current, monthlyAdded });
+      saveState();
+      renderAll();
+      e.target.reset();
+      toggleModal('add-goal-modal', false);
+      showToast(`已建立存錢目標「${name}」♡`);
+    }
+
+    function openAdjustGoalModal(goalId) {
+      const goal = appState.savingsGoals.find(g => g.id === goalId);
+      if (!goal) return;
+      document.getElementById('adjust-goal-id').value = goal.id;
+      document.getElementById('adjust-goal-title').textContent = `更新「${goal.name}」`;
+      document.getElementById('adjust-goal-amount').value = '';
+      toggleModal('adjust-goal-modal', true);
+    }
+
+    function handleAdjustGoal(e) {
+      e.preventDefault();
+      const goalId = document.getElementById('adjust-goal-id').value;
+      const action = document.querySelector('input[name="goalAction"]:checked').value;
+      const amount = Number(document.getElementById('adjust-goal-amount').value);
+
+      const goal = appState.savingsGoals.find(g => g.id === goalId);
+      if (!goal || !amount || amount <= 0) return;
+
+      if (action === 'deposit') {
+        goal.current = Number(goal.current) + amount;
+        goal.monthlyAdded = Number(goal.monthlyAdded || 0) + amount;
+        showToast(`已存入 ${formatCurrency(amount)} 至「${goal.name}」♡`);
+      } else {
+        goal.current = Math.max(0, Number(goal.current) - amount);
+        goal.monthlyAdded = Number(goal.monthlyAdded || 0) - amount;
+        showToast(`已從「${goal.name}」提領 ${formatCurrency(amount)}`, 'info');
+      }
+
+      saveState();
+      renderAll();
+      toggleModal('adjust-goal-modal', false);
+    }
+
+    function deleteGoal(goalId) {
+      openConfirm('刪除存錢項目', '確定要刪除此存錢目標嗎？', () => {
+        appState.savingsGoals = appState.savingsGoals.filter(g => g.id !== goalId);
+        saveState();
+        renderAll();
+        showToast('已刪除存錢項目', 'info');
+      });
+    }
+
+    // 7. 理財願景筆記與照片上傳
+    function previewNoteImage(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      if (file.size > 1.5 * 1024 * 1024) {
+        showToast('建議上傳 1.5MB 以內的圖片，避免瀏覽器儲存空間不足。', 'error');
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        pendingNoteImageBase64 = evt.target.result;
+        document.getElementById('note-image-preview').src = pendingNoteImageBase64;
+        document.getElementById('note-image-preview-box').classList.remove('hidden');
+        document.getElementById('note-file-label').textContent = '已選好照片 ♡';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearNoteImageInput() {
+      pendingNoteImageBase64 = '';
+      document.getElementById('note-image-input').value = '';
+      document.getElementById('note-image-preview').src = '';
+      document.getElementById('note-image-preview-box').classList.add('hidden');
+      document.getElementById('note-file-label').textContent = '上傳激勵照片';
+    }
+
+    function handleAddNote(e) {
+      e.preventDefault();
+      const text = document.getElementById('note-text').value.trim();
+      if (!text) return;
+
+      const today = new Date().toISOString().split('T')[0];
+      appState.notes.unshift({
+        id: 'note-' + Date.now(),
+        date: today,
+        text,
+        image: pendingNoteImageBase64
+      });
+
+      saveState();
+      renderNotes();
+      document.getElementById('note-text').value = '';
+      clearNoteImageInput();
+      showToast('已貼上理財筆記 ♡');
+    }
+
+    function deleteNote(noteId) {
+      appState.notes = appState.notes.filter(n => n.id !== noteId);
+      saveState();
+      renderNotes();
+      showToast('已刪除筆記', 'info');
+    }
+
+    function renderNotes() {
+      const list = document.getElementById('notes-list');
+      if (!list) return;
+
+      if (appState.notes.length === 0) {
+        list.innerHTML = `<div class="text-center py-6 text-xs text-mist-600">還沒有筆記，寫下這個月的存錢小目標吧 ♡</div>`;
+        return;
+      }
+
+      list.innerHTML = appState.notes.map(note => `
+        <div class="p-3.5 rounded-xl bg-white border border-ink shadow-[2px_2px_0px_#F2C1D4]">
+          <div class="flex items-center justify-between text-[11px] font-pixel text-mist-600 mb-1.5">
+            <span>✿ ${note.date}</span>
+            <button onclick="deleteNote('${note.id}')" class="retro-x-circle" title="刪除">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+          <p class="text-xs sm:text-sm text-ink leading-relaxed whitespace-pre-line">${note.text}</p>
+          ${note.image ? `<img src="${note.image}" alt="願景照片" class="mt-2.5 w-full h-36 object-cover rounded-xl border border-ink" />` : ''}
+        </div>
+      `).join('');
+    }
+
+    // 8. 重置示範與清空全部資料
+    function confirmResetDemo() {
+      openConfirm('恢復預設示範數據', '確定要將所有資料恢復為預設的理財新手示範數據嗎？', () => {
+        appState = getDemoState();
+        saveState();
+        renderAll();
+        switchTab(appState.activeTab || 'home');
+        showToast('已恢復為示範數據 ♡');
+      });
+    }
+
+    function confirmClearAll() {
+      openConfirm('清空所有理財數據', '確定要清空所有紀錄並建立一個空白帳戶從零開始嗎？', () => {
+        appState = {
+          activeTab: 'home',
+          accounts: [{ id: 'acc-default', name: '我的銀行帳戶', balance: 0 }],
+          transactions: [],
+          savingsGoals: [],
+          etfs: [],
+          notes: []
+        };
+        saveState();
+        renderAll();
+        switchTab('home');
+        showToast('已清空所有數據，你可以開始記錄第一筆資料了 ♡', 'info');
+      });
+    }
+
+    // 頁面載入初始化
+    window.addEventListener('DOMContentLoaded', () => {
+      const today = new Date().toISOString().split('T')[0];
+      const mainDate = document.getElementById('main-tx-date');
+      const quickDate = document.getElementById('quick-tx-date');
+      if (mainDate) mainDate.value = today;
+      if (quickDate) quickDate.value = today;
+
+      renderAll();
+      switchTab(appState.activeTab || 'home');
+    });
+  </script>
+</body>
+</html>
